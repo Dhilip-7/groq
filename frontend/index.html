@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LegalMitra AI — Groq</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Noto+Serif+Devanagari:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080E18;
+      --panel: #0E1825;
+      --card: #142032;
+      --card2: #1A2A40;
+      --border: rgba(255, 255, 255, 0.07);
+      --border2: rgba(255, 255, 255, 0.12);
+      --saffron: #7C3AED;
+      --saffron2: #7C3AED;
+      --gold: #D4A235;
+      --green: #27AE6E;
+      --red: #E05555;
+      --blue: #4A9EE8;
+      --txt: #E8EDF4;
+      --txt2: #7E98B8;
+      --txt3: #45627E;
+      --white: #FFFFFF;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html,
+    body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--txt);
+      font-family: 'Sora', sans-serif;
+      overflow: hidden
+    }
+
+    /* ── Layout ─────────────────────────────────────────── */
+    .app {
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      height: 100vh
+    }
+
+    /* ── Sidebar ─────────────────────────────────────────── */
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden
+    }
+
+    .logo {
+      padding: 22px 20px 16px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--saffron), var(--gold));
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(244, 132, 12, .35)
+    }
+
+    .logo-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: -.3px
+    }
+
+    .logo-name span {
+      color: var(--saffron)
+    }
+
+    .logo-sub {
+      font-size: 10.5px;
+      color: var(--txt3);
+      letter-spacing: .4px;
+      padding-left: 46px
+    }
+
+    /* API status pill */
+    .api-pill {
+      margin: 10px 14px 0;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 7px
+    }
+
+    .api-pill.ok {
+      background: rgba(39, 174, 110, .1);
+      border: 1px solid rgba(39, 174, 110, .25);
+      color: var(--green)
+    }
+
+    .api-pill.err {
+      background: rgba(224, 85, 85, .1);
+      border: 1px solid rgba(224, 85, 85, .25);
+      color: var(--red)
+    }
+
+    .api-pill.checking {
+      background: rgba(74, 158, 232, .08);
+      border: 1px solid rgba(74, 158, 232, .2);
+      color: var(--blue)
+    }
+
+    .api-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0
+    }
+
+    .api-dot.pulse {
+      animation: pulse 2s infinite
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .3
+      }
+    }
+
+    /* Scenarios */
+    .sec-label {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--txt3);
+      padding: 18px 20px 8px
+    }
+
+    .scenarios {
+      padding: 0 10px;
+      flex: 1;
+      overflow-y: auto
+    }
+
+    .sc {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: all .15s;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 3px;
+      color: var(--txt)
+    }
+
+    .sc:hover {
+      background: var(--card);
+      border-color: var(--border)
+    }
+
+    .sc.active {
+      background: rgba(244, 132, 12, .1);
+      border-color: rgba(244, 132, 12, .3)
+    }
+
+    .sc-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+      margin-top: 1px
+    }
+
+    .sc-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--txt);
+      margin-bottom: 2px
+    }
+
+    .sc-sub {
+      font-size: 11px;
+      color: var(--txt3);
+      line-height: 1.4
+    }
+
+    /* Emergency */
+    .emergency {
+      margin: 10px;
+      padding: 12px 14px;
+      background: rgba(224, 85, 85, .07);
+      border: 1px solid rgba(224, 85, 85, .18);
+      border-radius: 9px;
+      flex-shrink: 0
+    }
+
+    .em-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--red);
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      margin-bottom: 8px
+    }
+
+    .em-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px
+    }
+
+    .em-item {
+      font-size: 10.5px;
+      color: var(--txt2);
+      line-height: 1.5
+    }
+
+    .em-item strong {
+      color: var(--txt);
+      font-size: 11px
+    }
+
+    /* ── Chat ────────────────────────────────────────────── */
+    .chat {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden
+    }
+
+    .chat-header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      background: var(--bg)
+    }
+
+    .hdr-left h1 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--white)
+    }
+
+    .hdr-left p {
+      font-size: 12px;
+      color: var(--txt3);
+      margin-top: 2px
+    }
+
+    .hdr-right {
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
+
+    .model-chip {
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--card);
+      border: 1px solid var(--border2);
+      border-radius: 5px;
+      padding: 4px 9px;
+      color: var(--txt2);
+      letter-spacing: .3px
+    }
+
+    /* Messages */
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      scroll-behavior: smooth
+    }
+
+    .messages::-webkit-scrollbar {
+      width: 3px
+    }
+
+    .messages::-webkit-scrollbar-thumb {
+      background: var(--card2);
+      border-radius: 3px
+    }
+
+    /* Welcome */
+    .welcome {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      text-align: center;
+      padding: 40px
+    }
+
+    .welcome-orb {
+      width: 72px;
+      height: 72px;
+      background: linear-gradient(135deg, var(--saffron), var(--gold));
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      margin-bottom: 20px;
+      box-shadow: 0 12px 40px rgba(244, 132, 12, .28);
+      animation: float 4s ease-in-out infinite
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0)
+      }
+
+      50% {
+        transform: translateY(-8px)
+      }
+    }
+
+    .welcome h2 {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 8px
+    }
+
+    .welcome p {
+      font-size: 14px;
+      color: var(--txt2);
+      max-width: 440px;
+      line-height: 1.7;
+      margin-bottom: 28px
+    }
+
+    .welcome-hint {
+      font-size: 11.5px;
+      color: var(--txt3);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 9px 18px
+    }
+
+    /* Error state */
+    .setup-needed {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      text-align: center;
+      padding: 40px;
+      gap: 16px
+    }
+
+    .setup-icon {
+      font-size: 48px
+    }
+
+    .setup-needed h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--red)
+    }
+
+    .setup-needed p {
+      font-size: 14px;
+      color: var(--txt2);
+      max-width: 480px;
+      line-height: 1.7
+    }
+
+    .setup-steps {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      text-align: left;
+      max-width: 460px;
+      width: 100%
+    }
+
+    .setup-steps p {
+      font-size: 12.5px;
+      color: var(--txt2);
+      margin-bottom: 5px;
+      line-height: 1.6
+    }
+
+    .setup-steps code {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--card2);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 11.5px;
+      color: var(--gold)
+    }
+
+    /* Bubbles */
+    .msg {
+      display: flex;
+      gap: 10px;
+      animation: slideUp .22s ease-out
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .msg.user {
+      flex-direction: row-reverse
+    }
+
+    .msg-av {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+      margin-top: 2px
+    }
+
+    .msg.user .msg-av {
+      background: var(--card2);
+      border: 1px solid var(--border2)
+    }
+
+    .msg.ai .msg-av {
+      background: linear-gradient(135deg, var(--saffron), var(--gold));
+      box-shadow: 0 3px 12px rgba(244, 132, 12, .25)
+    }
+
+    .bubble {
+      max-width: 80%;
+      padding: 16px 20px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.65;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    }
+
+    .msg.user .bubble {
+      background: linear-gradient(135deg, var(--card2), #1e2c43);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-top-right-radius: 4px;
+      color: var(--txt)
+    }
+
+    .msg.ai .bubble {
+      background: linear-gradient(135deg, var(--card), #121a28);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-top-left-radius: 4px;
+      color: var(--txt);
+    }
+
+    /* AI structured sections */
+    .ai-category {
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border2);
+    }
+
+    .cat-pill {
+      display: inline-block;
+      background: rgba(124, 58, 237, 0.15);
+      color: #b79df8;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      border: 1px solid rgba(124, 58, 237, 0.4);
+      box-shadow: 0 2px 10px rgba(124, 58, 237, 0.25);
+    }
+
+    .ai-reply {
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .ai-sect {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border)
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .tag-law {
+      background: rgba(212, 162, 53, .12);
+      color: var(--gold);
+      border: 1px solid rgba(212, 162, 53, .28)
+    }
+
+    .tag-act {
+      background: rgba(244, 132, 12, .1);
+      color: var(--saffron);
+      border: 1px solid rgba(244, 132, 12, .28)
+    }
+
+    .tag-doc {
+      background: rgba(74, 158, 232, .1);
+      color: var(--blue);
+      border: 1px solid rgba(74, 158, 232, .28)
+    }
+
+    .law-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px
+    }
+
+    .law-chip {
+      background: rgba(212, 162, 53, .08);
+      border: 1px solid rgba(212, 162, 53, .22);
+      border-radius: 5px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--gold)
+    }
+
+    .steps {
+      margin-top: 6px;
+      counter-reset: step
+    }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, .04);
+      font-size: 13px;
+      color: var(--txt)
+    }
+
+    .step:last-child {
+      border: none
+    }
+
+    .step-n {
+      width: 21px;
+      height: 21px;
+      flex-shrink: 0;
+      background: rgba(244, 132, 12, .13);
+      border: 1px solid rgba(244, 132, 12, .28);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--saffron);
+      counter-increment: step
+    }
+
+    .doc-btn {
+      margin-top: 14px;
+      background: linear-gradient(135deg, var(--saffron), var(--saffron2));
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      color: var(--white);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all .16s;
+      font-family: 'Sora', sans-serif;
+      box-shadow: 0 4px 14px rgba(244, 132, 12, .3)
+    }
+
+    .doc-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(244, 132, 12, .4)
+    }
+
+    /* Typing */
+    .typing-bub {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      border-top-left-radius: 3px;
+      padding: 13px 16px;
+      display: flex;
+      gap: 5px;
+      align-items: center
+    }
+
+    .tdot {
+      width: 6px;
+      height: 6px;
+      background: var(--txt3);
+      border-radius: 50%;
+      animation: td 1.3s infinite
+    }
+
+    .tdot:nth-child(2) {
+      animation-delay: .18s
+    }
+
+    .tdot:nth-child(3) {
+      animation-delay: .36s
+    }
+
+    @keyframes td {
+
+      0%,
+      80%,
+      100% {
+        transform: scale(1);
+        opacity: .4
+      }
+
+      40% {
+        transform: scale(1.3);
+        opacity: 1
+      }
+    }
+
+    /* Error bubble */
+    .err-bubble {
+      background: rgba(224, 85, 85, .09);
+      border: 1px solid rgba(224, 85, 85, .25);
+      border-radius: 13px;
+      border-top-left-radius: 3px;
+      padding: 13px 16px;
+      font-size: 13px;
+      color: var(--red);
+      max-width: 75%
+    }
+
+    .err-bubble strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 13.5px
+    }
+
+    .err-bubble code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      background: rgba(224, 85, 85, .12);
+      padding: 2px 6px;
+      border-radius: 3px
+    }
+
+    /* Input */
+    .input-area {
+      padding: 16px 28px 20px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+      background: var(--bg)
+    }
+
+    .input-box {
+      display: flex;
+      gap: 9px;
+      align-items: flex-end;
+      background: var(--card);
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      padding: 9px 10px;
+      transition: border-color .16s
+    }
+
+    .input-box:focus-within {
+      border-color: rgba(244, 132, 12, .45);
+      box-shadow: 0 0 0 3px rgba(244, 132, 12, .07)
+    }
+
+    .msg-in {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--txt);
+      font-family: 'Sora', sans-serif;
+      font-size: 13.5px;
+      resize: none;
+      min-height: 22px;
+      max-height: 120px;
+      line-height: 1.5;
+      padding: 2px 6px
+    }
+
+    .msg-in::placeholder {
+      color: var(--txt3)
+    }
+
+    .send-btn {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--saffron), var(--saffron2));
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .16s;
+      box-shadow: 0 3px 10px rgba(244, 132, 12, .3)
+    }
+
+    .send-btn:hover:not(:disabled) {
+      transform: scale(1.07)
+    }
+
+    .send-btn:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+      transform: none
+    }
+
+    .send-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: var(--white)
+    }
+
+    .input-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 7px;
+      padding: 0 2px
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--txt3)
+    }
+
+    .langs {
+      display: flex;
+      gap: 4px
+    }
+
+    .lang-b {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 3px 9px;
+      font-size: 11px;
+      color: var(--txt3);
+      cursor: pointer;
+      transition: all .13s;
+      font-family: 'Sora', sans-serif
+    }
+
+    .lang-b.active {
+      background: rgba(244, 132, 12, .1);
+      border-color: rgba(244, 132, 12, .35);
+      color: var(--saffron)
+    }
+
+    /* Modal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .7);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 20px
+    }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border2);
+      border-radius: 16px;
+      padding: 28px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .6);
+      animation: modalIn .22s ease-out
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: scale(.95) translateY(10px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .modal h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 5px
+    }
+
+    .modal>p {
+      font-size: 12.5px;
+      color: var(--txt2);
+      margin-bottom: 20px
+    }
+
+    .fg {
+      margin-bottom: 13px
+    }
+
+    .fg label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--txt2);
+      margin-bottom: 5px
+    }
+
+    .fg input,
+    .fg textarea {
+      width: 100%;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      color: var(--txt);
+      font-family: 'Sora', sans-serif;
+      font-size: 13px;
+      outline: none;
+      transition: border-color .13s;
+      resize: vertical
+    }
+
+    .fg input:focus,
+    .fg textarea:focus {
+      border-color: rgba(244, 132, 12, .4)
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 9px;
+      margin-top: 18px
+    }
+
+    .btn-cancel {
+      flex: 1;
+      background: transparent;
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      padding: 10px;
+      color: var(--txt2);
+      cursor: pointer;
+      font-size: 13px;
+      font-family: 'Sora', sans-serif;
+      transition: all .13s
+    }
+
+    .btn-cancel:hover {
+      background: var(--card2)
+    }
+
+    .btn-gen {
+      flex: 2;
+      background: linear-gradient(135deg, var(--saffron), var(--saffron2));
+      border: none;
+      border-radius: 8px;
+      padding: 10px;
+      color: var(--white);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Sora', sans-serif;
+      transition: all .16s;
+      box-shadow: 0 4px 14px rgba(244, 132, 12, .3)
+    }
+
+    .btn-gen:hover:not(:disabled) {
+      transform: translateY(-1px)
+    }
+
+    .btn-gen:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+      transform: none
+    }
+
+    @media(max-width:700px) {
+      .app {
+        grid-template-columns: 1fr
+      }
+
+      .sidebar {
+        display: none
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <!-- ── Sidebar ─────────────────────────────────────────── -->
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-row">
+          <div class="logo-icon">⚖️</div>
+          <div class="logo-name">Legal<span>Mitra</span> AI</div>
+        </div>
+        <div class="logo-sub">India's Legal Rights for Every Citizen</div>
+      </div>
+
+      <div class="api-pill checking" id="api-pill">
+        <div class="api-dot pulse"></div>
+        <span id="api-pill-text">Connecting to backend...</span>
+      </div>
+
+      <div class="sec-label">Example Scenarios</div>
+      <div class="scenarios" id="scenarios"></div>
+
+      <div class="emergency">
+        <div class="em-title">🚨 Emergency Helplines</div>
+        <div class="em-grid">
+          <div class="em-item"><strong>Police</strong><br>100</div>
+          <div class="em-item"><strong>Women</strong><br>1091</div>
+          <div class="em-item"><strong>Cyber Crime</strong><br>1930</div>
+          <div class="em-item"><strong>Legal Aid</strong><br>15100</div>
+          <div class="em-item"><strong>Consumer</strong><br>1800-11-4000</div>
+          <div class="em-item"><strong>Child</strong><br>1098</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── Chat ───────────────────────────────────────────── -->
+    <main class="chat">
+      <div class="chat-header">
+        <div class="hdr-left">
+          <h1>Legal Rights Assistant</h1>
+          <p id="header-sub">Ask your legal question in Hindi or English</p>
+        </div>
+        <div class="hdr-right">
+          <div class="model-chip" id="model-chip">⚡ Groq · 14,400 req/day free</div>
+        </div>
+      </div>
+
+      <div class="messages" id="messages">
+        <div class="welcome" id="welcome">
+          <div class="welcome-orb">⚖️</div>
+          <h2>Namaste! Know Your Rights.</h2>
+          <p>Describe your legal problem in plain Hindi or English. I will identify the applicable Indian law, explain
+            your rights, and give you a concrete action plan.</p>
+          <div class="welcome-hint">👈 Click a scenario, or type your problem below</div>
+        </div>
+      </div>
+
+      <div class="input-area">
+        <div class="input-box">
+          <textarea class="msg-in" id="msg-in" placeholder="Describe your legal problem in plain language..."
+            rows="1"></textarea>
+          <button class="send-btn" id="send-btn">
+            <svg viewBox="0 0 24 24">
+              <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+            </svg>
+          </button>
+        </div>
+        <div class="input-foot">
+          <span class="hint">Enter to send · Shift+Enter for new line</span>
+          <div class="langs">
+            <button class="lang-b active" id="l-en" onclick="setLang('english')">EN</button>
+            <button class="lang-b" id="l-hi" onclick="setLang('hindi')">हिं</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ── Document Modal ──────────────────────────────────── -->
+  <div class="overlay" id="doc-modal" style="display:none">
+    <div class="modal">
+      <h3>📄 Generate Legal Document</h3>
+      <p>Fill in your details — a ready-to-file .docx will be downloaded.</p>
+      <input type="hidden" id="f-doctype">
+      <div class="fg"><label>Full Name *</label>
+        <input id="f-name" placeholder="e.g. Ramesh Kumar Sharma" />
+      </div>
+      <div class="fg"><label>Your Address *</label>
+        <input id="f-addr" placeholder="House No, Street, City, District, State — PIN" />
+      </div>
+      <div class="fg"><label>Authority / Respondent Name</label>
+        <input id="f-auth" placeholder="e.g. Municipal Corporation / Landlord name" />
+      </div>
+      <div class="fg"><label>Issue Description *</label>
+        <textarea id="f-issue" rows="3" placeholder="Describe the problem in detail..."></textarea>
+      </div>
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+        <button class="btn-gen" id="gen-btn" onclick="doGenerate()">⬇ Generate & Download</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ════════════════════════════════════════════════════════════
+    //  CONFIG — change API_BASE to your deployed backend URL
+    // ════════════════════════════════════════════════════════════
+    const API_BASE = 'http://localhost:8000';
+
+    // ── State ─────────────────────────────────────────────────
+    let lang = 'english';
+    let busy = false;
+    let backendOk = false;
+    let currentDoc = 'rti';
+
+    const SCENARIOS = [
+      { id: 1, icon: '🛣️', title: 'Bad Roads', sub: 'RTI, municipal complaint', query: 'Roads in my area are broken for 6 months, nobody is fixing them' },
+      { id: 2, icon: '👩', title: 'Workplace Harassment', sub: 'POSH Act, IPC Section 354', query: 'My boss is sexually harassing me at office and creating a hostile work environment' },
+      { id: 3, icon: '💻', title: 'Online Fraud', sub: 'IT Act 66C/66D, cyber FIR', query: 'Someone scammed me Rs. 15,000 online through a fake e-commerce website' },
+      { id: 4, icon: '🏠', title: 'Illegal Eviction', sub: 'Tenant rights, IPC 441/448', query: 'My landlord locked my house without any notice and threw my belongings outside' },
+    ];
+
+    // ── Init ──────────────────────────────────────────────────
+    (async function init() {
+      renderScenarios();
+      setupInput();
+      await checkBackend();
+    })();
+
+    function renderScenarios() {
+      document.getElementById('scenarios').innerHTML =
+        SCENARIOS.map(s => `
+      <button class="sc" id="sc${s.id}" onclick="loadScenario(${s.id})">
+        <div class="sc-icon">${s.icon}</div>
+        <div><div class="sc-title">${s.title}</div><div class="sc-sub">${s.sub}</div></div>
+      </button>`).join('');
+    }
+
+    async function checkBackend() {
+      const pill = document.getElementById('api-pill');
+      const text = document.getElementById('api-pill-text');
+      const chip = document.getElementById('model-chip');
+      try {
+        const r = await fetch(`${API_BASE}/health`, { signal: AbortSignal.timeout(5000) });
+        const d = await r.json();
+
+        backendOk = d.agent_ready && d.kb_ready;
+
+        if (d.agent_ready && d.kb_ready) {
+          setPill('ok', `✅ Ready — ${d.kb_chunks.toLocaleString()} law chunks`);
+          chip.textContent = d.model || 'model ready';
+        } else if (d.agent_ready && !d.kb_ready) {
+          setPill('err', '❌ Knowledge base not built');
+          chip.textContent = d.model;
+          showSetupNeeded([
+            'Backend is running but knowledge base is missing.',
+            'Run: <code>python rag_pipeline.py --build</code>',
+            'Then refresh this page.',
+          ]);
+        } else if (!d.agent_ready) {
+          setPill('err', '❌ API key missing');
+          chip.textContent = 'not configured';
+          showSetupNeeded([
+            'OpenRouter API key is not configured.',
+            'Edit <code>backend/.env</code> and set <code>OPENROUTER_API_KEY=sk-or-v1-...</code>',
+            'Get a free key at <a href="https://openrouter.ai/keys" target="_blank" style="color:var(--saffron)">openrouter.ai/keys</a>',
+            'Then restart the server.',
+          ]);
+        }
+
+      } catch {
+        setPill('err', '❌ Backend offline');
+        chip.textContent = 'offline';
+        showSetupNeeded([
+          'Cannot reach backend at <code>' + API_BASE + '</code>',
+          'Start it: <code>cd backend && uvicorn main:app --reload</code>',
+          'Then refresh this page.',
+        ]);
+      }
+    }
+
+    function setPill(type, msg) {
+      const pill = document.getElementById('api-pill');
+      const txt = document.getElementById('api-pill-text');
+      pill.className = 'api-pill ' + type;
+      pill.querySelector('.api-dot').className = 'api-dot' + (type === 'ok' ? ' pulse' : '');
+      txt.textContent = msg;
+    }
+
+    function showSetupNeeded(steps) {
+      const welcome = document.getElementById('welcome');
+      if (!welcome) return;
+      welcome.className = 'setup-needed';
+      welcome.innerHTML = `
+    <div class="setup-icon">🔧</div>
+    <h2>Setup Required</h2>
+    <p>The backend needs a small amount of configuration before LegalMitra AI — Groq can answer questions.</p>
+    <div class="setup-steps">
+      ${steps.map(s => `<p>${s}</p>`).join('')}
+    </div>`;
+    }
+
+    // ── Input setup ───────────────────────────────────────────
+    function setupInput() {
+      const inp = document.getElementById('msg-in');
+      document.getElementById('send-btn').onclick = send;
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+      });
+      inp.addEventListener('input', () => {
+        inp.style.height = 'auto';
+        inp.style.height = Math.min(inp.scrollHeight, 120) + 'px';
+      });
+    }
+
+    function setLang(l) {
+      lang = l;
+      document.getElementById('l-en').classList.toggle('active', l === 'english');
+      document.getElementById('l-hi').classList.toggle('active', l === 'hindi');
+      document.getElementById('msg-in').placeholder =
+        l === 'hindi'
+          ? 'अपनी कानूनी समस्या हिंदी में बताएं...'
+          : 'Describe your legal problem in plain language...';
+    }
+
+    function loadScenario(id) {
+      const s = SCENARIOS.find(x => x.id === id);
+      document.querySelectorAll('.sc').forEach(b => b.classList.remove('active'));
+      document.getElementById('sc' + id).classList.add('active');
+      document.getElementById('msg-in').value = s.query;
+      send();
+    }
+
+    // ── Send ──────────────────────────────────────────────────
+    async function send() {
+      if (busy) return;
+      const inp = document.getElementById('msg-in');
+      const txt = inp.value.trim();
+      if (!txt) return;
+
+      // Remove welcome/setup screen
+      const w = document.getElementById('welcome');
+      if (w) w.remove();
+
+      addUserBubble(txt);
+      inp.value = ''; inp.style.height = 'auto';
+
+      const tid = addTyping();
+      busy = true;
+      document.getElementById('send-btn').disabled = true;
+
+      try {
+        const r = await fetch(`${API_BASE}/chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: txt, language: lang }),
+          signal: AbortSignal.timeout(45000),
+        });
+
+        const d = await r.json();
+        removeEl(tid);
+
+        if (!r.ok) {
+          addErrorBubble(d.detail || 'Unknown error from server');
+        } else {
+          addAIBubble(d);
+        }
+
+      } catch (e) {
+        removeEl(tid);
+        if (e.name === 'TimeoutError') {
+          addErrorBubble('Request timed out after 45s. The LLM may be slow — try again.');
+        } else if (e.message.includes('fetch')) {
+          addErrorBubble(`Cannot reach backend at <code>${API_BASE}</code>. Is it running?`);
+        } else {
+          addErrorBubble(e.message);
+        }
+      }
+
+      busy = false;
+      document.getElementById('send-btn').disabled = false;
+      scrollBottom();
+    }
+
+    // ── Bubble renderers ──────────────────────────────────────
+    function addUserBubble(text) {
+      const msgs = document.getElementById('messages');
+      msgs.insertAdjacentHTML('beforeend', `
+    <div class="msg user">
+      <div class="msg-av">👤</div>
+      <div class="bubble">${esc(text).replace(/\n/g, '<br>')}</div>
+    </div>`);
+      scrollBottom();
+    }
+
+    function addAIBubble(d) {
+      const laws = (d.laws_applied || []).map(l => `<span class="law-chip">${esc(l)}</span>`).join('');
+      const steps = (d.action_steps || []).map((s, i) => `
+    <div class="step"><div class="step-n">${i + 1}</div><div>${esc(s.replace(/^Step \d+:\s*/i, ''))}</div></div>`).join('');
+      const docLbl = { rti: '📄 RTI Application', fir: '📄 FIR Draft', legal_notice: '📄 Legal Notice', complaint: '📄 Complaint Letter' }[d.document_type] || '📄 Document';
+
+      const isGeneral = !d.category || d.category.toLowerCase() === 'general' || d.category.toLowerCase() === 'none';
+      const categoryHtml = !isGeneral ? `<div class="ai-category"><span class="cat-pill">📁 CATEGORY: ${esc(d.category)}</span></div>` : '';
+
+      document.getElementById('messages').insertAdjacentHTML('beforeend', `
+    <div class="msg ai">
+      <div class="msg-av">⚖️</div>
+      <div class="bubble">
+        ${categoryHtml}
+        <div class="ai-reply">${fmtReply(d.reply)}</div>
+
+        ${laws ? `<div class="ai-sect">
+          <span class="tag tag-law">🛡️ Protection under Section</span>
+          <div class="law-chips">${laws}</div>
+        </div>`: ''}
+
+        ${steps ? `<div class="ai-sect">
+          <span class="tag tag-act">📋 Approaches / Action Plan</span>
+          <div class="steps">${steps}</div>
+        </div>`: ''}
+
+        ${d.document_type && d.document_type !== 'none' ? `
+        <div class="ai-sect">
+          <span class="tag tag-doc">📎 Relevant Document</span>
+          <br>
+          <button class="doc-btn" onclick="openModal('${d.document_type}')">${docLbl}</button>
+        </div>`: ''}
+      </div>
+    </div>`);
+      scrollBottom();
+    }
+
+    function addErrorBubble(msg) {
+      document.getElementById('messages').insertAdjacentHTML('beforeend', `
+    <div class="msg ai">
+      <div class="msg-av" style="background:rgba(224,85,85,.15)">⚠️</div>
+      <div class="err-bubble"><strong>Error</strong>${msg}</div>
+    </div>`);
+      scrollBottom();
+    }
+
+    function addTyping() {
+      const id = 't' + Date.now();
+      document.getElementById('messages').insertAdjacentHTML('beforeend', `
+    <div class="msg ai" id="${id}">
+      <div class="msg-av">⚖️</div>
+      <div class="typing-bub"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div>
+    </div>`);
+      scrollBottom();
+      return id;
+    }
+
+    function removeEl(id) { const e = document.getElementById(id); if (e) e.remove(); }
+    function scrollBottom() { const m = document.getElementById('messages'); m.scrollTop = m.scrollHeight; }
+    function fmtReply(t) { return esc(t).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>') }
+    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') }
+
+    // ── Document Modal ────────────────────────────────────────
+    function openModal(docType) {
+      currentDoc = docType;
+      document.getElementById('f-doctype').value = docType;
+      document.getElementById('doc-modal').style.display = 'flex';
+    }
+    function closeModal() { document.getElementById('doc-modal').style.display = 'none'; }
+
+    async function doGenerate() {
+      const name = document.getElementById('f-name').value.trim();
+      const addr = document.getElementById('f-addr').value.trim();
+      const issue = document.getElementById('f-issue').value.trim();
+      const auth = document.getElementById('f-auth').value.trim();
+
+      if (!name || !addr || !issue) { alert('Please fill in Name, Address, and Issue.'); return; }
+
+      const btn = document.getElementById('gen-btn');
+      btn.textContent = '⏳ Generating...'; btn.disabled = true;
+
+      try {
+        const r = await fetch(`${API_BASE}/generate-document`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            doc_type: currentDoc,
+            user_name: name,
+            user_address: addr,
+            issue_description: issue,
+            authority_name: auth,
+          }),
+          signal: AbortSignal.timeout(20000),
+        });
+
+        if (r.ok) {
+          const blob = await r.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = `LegalMitra_${currentDoc.toUpperCase()}.docx`; a.click();
+          URL.revokeObjectURL(url);
+          closeModal();
+          addAIBubble({
+            reply: `✅ Your **${currentDoc.toUpperCase()} document** has been generated and downloaded.\n\nFill in any remaining **[bracketed fields]** before submitting.`,
+            laws_applied: [], action_steps: [], document_type: null
+          });
+        } else {
+          const d = await r.json();
+          alert('Error: ' + (d.detail || 'Document generation failed'));
+        }
+      } catch (e) {
+        alert('Could not reach backend: ' + e.message);
+      }
+
+      btn.textContent = '⬇ Generate & Download'; btn.disabled = false;
+    }
+
+    // Close modal on backdrop click
+    document.getElementById('doc-modal').addEventListener('click', function (e) { if (e.target === this) closeModal(); });
+  </script>
+</body>
+
+</html>
